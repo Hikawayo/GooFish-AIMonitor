@@ -210,7 +210,7 @@ export default function Settings({ status }) {
             <img className="qr-img" src={login.qr} alt="登录二维码" />
             <div className="qr-tip">{login.message || '用闲鱼 App 扫一扫，扫完在手机点确认'}</div>
           </div>
-        ) : login.status === 'success' ? (
+        ) : login.status === 'success' && !login.expired ? (
           <div className="login-row">
             <span className="test-ok">✓ {login.message || '登录成功'}</span>
             <div className="grow" />
