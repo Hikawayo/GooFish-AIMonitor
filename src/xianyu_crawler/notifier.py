@@ -178,6 +178,10 @@ def append_csv(path: str | Path, events: list[dict]) -> None:
             w.writerow(e)
 
 
+def _smtp_login_user(host: str, user: str) -> str:
+    return "resend" if (host or "").strip().lower() == "smtp.resend.com" else user
+
+
 def send_test(settings) -> None:
     """发送一封测试邮件; 配置不全或发送失败都抛异常(供控制台「测试」报错)。"""
     missing = [k for k in ("smtp_host", "smtp_user", "smtp_pass", "notify_to")
@@ -189,7 +193,7 @@ def send_test(settings) -> None:
     msg["From"] = settings.smtp_user
     msg["To"] = settings.notify_to
     with smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port) as srv:
-        srv.login(settings.smtp_user, settings.smtp_pass)
+        srv.login(_smtp_login_user(settings.smtp_host, settings.smtp_user), settings.smtp_pass)
         srv.sendmail(settings.smtp_user, [settings.notify_to], msg.as_string())
 
 
@@ -207,5 +211,5 @@ def send_email(settings, subject: str, body: str, html: str | None = None) -> No
     msg["From"] = settings.smtp_user
     msg["To"] = settings.notify_to
     with smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port) as srv:
-        srv.login(settings.smtp_user, settings.smtp_pass)
+        srv.login(_smtp_login_user(settings.smtp_host, settings.smtp_user), settings.smtp_pass)
         srv.sendmail(settings.smtp_user, [settings.notify_to], msg.as_string())
